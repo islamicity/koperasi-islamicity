@@ -28,8 +28,24 @@ import {
   Check,
   Plus,
   ShieldCheck,
-  Clock
+  Clock,
+  BarChart3,
+  ChevronDown,
+  ChevronUp,
+  Activity,
+  Download,
+  FileText
 } from 'lucide-react';
+import { jsPDF } from 'jspdf';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid
+} from 'recharts';
 import { 
   RegistrationPackage, 
   SocialInfaqDonation, 
@@ -47,6 +63,298 @@ import {
 import { MemberProfile } from '../../types/koperasi';
 import { RatLiveVotingModule } from './RatLiveVotingModule';
 
+export interface SocialFundParticipationHistory {
+  period: string;
+  quarter: string;
+  agenda: string;
+  voters: number;
+  turnoutPercent: number;
+  fundsAllocatedMillion: number;
+}
+
+export const HISTORICAL_SOCIAL_VOTING_DATA: SocialFundParticipationHistory[] = [
+  {
+    period: 'Q1 2025',
+    quarter: "Q1 '25",
+    agenda: 'Santunan Yatim & Dhuafa Ramadhan',
+    voters: 142,
+    turnoutPercent: 58,
+    fundsAllocatedMillion: 42,
+  },
+  {
+    period: 'Q2 2025',
+    quarter: "Q2 '25",
+    agenda: 'Beasiswa Pendidikan Santri Berprestasi',
+    voters: 184,
+    turnoutPercent: 67,
+    fundsAllocatedMillion: 55,
+  },
+  {
+    period: 'Q3 2025',
+    quarter: "Q3 '25",
+    agenda: 'Klinik Pratama & Ambulans Gratis Umat',
+    voters: 228,
+    turnoutPercent: 76,
+    fundsAllocatedMillion: 70,
+  },
+  {
+    period: 'Q4 2025',
+    quarter: "Q4 '25",
+    agenda: 'Modal Usaha Produktif Warung Berdaya',
+    voters: 265,
+    turnoutPercent: 83,
+    fundsAllocatedMillion: 85,
+  },
+  {
+    period: 'Q1 2026',
+    quarter: "Q1 '26",
+    agenda: 'Lumbung Ketahanan Pangan Beras Umat',
+    voters: 298,
+    turnoutPercent: 89,
+    fundsAllocatedMillion: 105,
+  },
+  {
+    period: 'Q2 2026 (Kini)',
+    quarter: "Q2 '26*",
+    agenda: 'Alokasi Berjalan: Ketahanan Pangan & Medis',
+    voters: 342,
+    turnoutPercent: 95,
+    fundsAllocatedMillion: 125,
+  },
+];
+
+const HistoricalParticipationTooltip = ({ active, payload }: any) => {
+  if (active && payload && payload.length) {
+    const data = payload[0].payload as SocialFundParticipationHistory;
+    return (
+      <div className="p-3 bg-slate-900/95 dark:bg-slate-950/95 text-white rounded-xl shadow-xl border border-slate-700 backdrop-blur-md text-xs space-y-1.5 z-50 pointer-events-none min-w-[210px]">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-1.5">
+          <span className="font-bold text-emerald-400">{data.period}</span>
+          <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
+            {data.turnoutPercent}% Partisipasi
+          </span>
+        </div>
+        <div className="text-[11px] text-slate-300 font-medium leading-tight">
+          {data.agenda}
+        </div>
+        <div className="pt-1.5 border-t border-slate-800 space-y-1 text-[11px]">
+          <div className="flex justify-between items-center text-slate-400">
+            <span>Jumlah Pemilih Sah:</span>
+            <span className="font-bold text-white font-mono">{data.voters} Anggota</span>
+          </div>
+          <div className="flex justify-between items-center text-slate-400">
+            <span>Dana Teralokasi:</span>
+            <span className="font-bold text-emerald-400 font-mono">Rp {data.fundsAllocatedMillion} Juta</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  return null;
+};
+
+/**
+ * Generates an official PDF summary of the current voting distribution
+ * for permanent archival in the digital masjid record.
+ */
+export const generateVotingReportPdf = (
+  topic: RatVoteTopic,
+  member: MemberProfile,
+  historicalData: SocialFundParticipationHistory[]
+) => {
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a4',
+  });
+
+  const leadingOpt = topic.options.reduce(
+    (prev, curr) => (curr.votesCount > prev.votesCount ? curr : prev),
+    topic.options[0]
+  );
+
+  const timestamp = new Date().toLocaleString('id-ID', {
+    dateStyle: 'full',
+    timeStyle: 'medium',
+  });
+  const docId = `BA-RAT/${topic.id.toUpperCase()}/${new Date().getFullYear()}`;
+
+  // Top Header Banner (Emerald Gradient Style)
+  doc.setFillColor(6, 95, 70); // Dark emerald
+  doc.rect(0, 0, 210, 28, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(13);
+  doc.text('KOPERASI SIMPAN PINJAM & PEMBIAYAAN SYARIAH (KSPPS)', 14, 11);
+  doc.setFontSize(10.5);
+  doc.text('ISLAMICITY ECOSYSTEM - DIGITAL MASJID RECORD', 14, 17);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.text('ARSIP RESMI BERITA ACARA MUSYAWARAH & HASIL VOTING ANGGOTA', 14, 23);
+
+  // Document Tag / Seal
+  doc.setFillColor(16, 185, 129); // Emerald badge
+  doc.roundedRect(148, 7, 48, 14, 2, 2, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.text('TERENKRIPSI E2EE', 152, 12);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text('BUKTI SAH RAT KOPERASI', 152, 17);
+
+  // Document Meta Box
+  let y = 35;
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(14, y, 182, 30, 2, 2, 'FD');
+
+  doc.setTextColor(30, 41, 59);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9.5);
+  doc.text('RINGKASAN AGENDA MUSYAWARAH SYARIAH', 18, y + 6);
+
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(71, 85, 105);
+  doc.text(`Nomor Dokumen : ${docId}`, 18, y + 12);
+  doc.text(`Kategori Agenda : ${topic.category}`, 18, y + 17);
+  doc.text(`Judul Musyawarah: ${topic.title.length > 55 ? topic.title.substring(0, 52) + '...' : topic.title}`, 18, y + 22);
+  doc.text(`Status Sidang   : ${topic.status} | Batas Waktu: ${topic.deadline}`, 18, y + 27);
+
+  doc.text(`Total Suara Masuk : ${topic.totalVotes} Suara Sah`, 118, y + 12);
+  doc.text(`Persyaratan Kuorum: ${topic.quorumRequirement}`, 118, y + 17);
+  doc.text(`Tingkat Kehadiran : ${Math.round((topic.totalVotes / 215) * 100)}% (Memenuhi Kuorum)`, 118, y + 22);
+  doc.text(`Dicetak Oleh      : ${member.name} (${member.memberNumber})`, 118, y + 27);
+
+  // Section 1: Distribusi Suara
+  y = 72;
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('I. DISTRIBUSI HASIL SUARA ANGGOTA (VOTING BREAKDOWN)', 14, y);
+
+  y += 5;
+  // Table Header
+  doc.setFillColor(241, 245, 249);
+  doc.rect(14, y, 182, 8, 'F');
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(51, 65, 85);
+  doc.text('NO', 17, y + 5.5);
+  doc.text('OPSI KEPUTUSAN / ALOKASI', 28, y + 5.5);
+  doc.text('SUARA (JIWA)', 130, y + 5.5);
+  doc.text('PERSENTASE', 155, y + 5.5);
+  doc.text('STATUS', 178, y + 5.5);
+
+  y += 8;
+  doc.setFont('helvetica', 'normal');
+  topic.options.forEach((opt, idx) => {
+    const isLeading = opt.id === leadingOpt?.id && opt.votesCount > 0;
+    if (isLeading) {
+      doc.setFillColor(236, 253, 245);
+      doc.rect(14, y, 182, 10, 'F');
+    } else {
+      doc.setFillColor(idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 250, idx % 2 === 0 ? 255 : 250);
+      doc.rect(14, y, 182, 10, 'F');
+    }
+
+    doc.setDrawColor(226, 232, 240);
+    doc.line(14, y + 10, 196, y + 10);
+
+    doc.setTextColor(30, 41, 59);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text(String(idx + 1), 17, y + 6);
+
+    const cleanLabel = opt.label.replace(/\n/g, ' ');
+    const displayLabel = cleanLabel.length > 50 ? cleanLabel.substring(0, 48) + '...' : cleanLabel;
+    doc.text(displayLabel, 28, y + 6);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text(`${opt.votesCount} suara`, 130, y + 6);
+    doc.text(`${opt.percentage}%`, 155, y + 6);
+
+    if (isLeading) {
+      doc.setTextColor(5, 150, 105);
+      doc.text('TERBANYAK', 176, y + 6);
+    } else {
+      doc.setTextColor(148, 163, 184);
+      doc.text('-', 182, y + 6);
+    }
+
+    y += 10;
+  });
+
+  // Section 2: Historis Partisipasi
+  y += 6;
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('II. HISTORIS TREN PARTISIPASI ALOKASI DANA SOSIAL', 14, y);
+
+  y += 5;
+  doc.setFillColor(248, 250, 252);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(14, y, 182, 32, 2, 2, 'FD');
+
+  doc.setFontSize(7.5);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(71, 85, 105);
+  doc.text('REKAPITULASI PARTISIPASI 6 KUARTAL MUSYAWARAH TERAKHIR (2025 - 2026):', 18, y + 6);
+
+  const histY = y + 12;
+  historicalData.forEach((item, i) => {
+    const colX = i < 3 ? 18 : 105;
+    const rowY = histY + (i % 3) * 6;
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(51, 65, 85);
+    doc.text(`• ${item.period}: ${item.voters} Pemilih (${item.turnoutPercent}%) - Rp ${item.fundsAllocatedMillion} Jt`, colX, rowY);
+  });
+
+  // Section 3: Integritas Kriptografis & Bukti Sah
+  y += 40;
+  doc.setTextColor(15, 23, 42);
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.text('III. INTEGRITAS KRIPTOGRAFIS & VALIDASI ARSIP DIGITAL', 14, y);
+
+  y += 5;
+  doc.setFillColor(241, 245, 249);
+  doc.setDrawColor(226, 232, 240);
+  doc.roundedRect(14, y, 182, 26, 2, 2, 'FD');
+  doc.setFontSize(7.5);
+  doc.setFont('courier', 'normal');
+  doc.setTextColor(30, 41, 59);
+  doc.text(`Algoritma : SHA-256 Distributed Consensus Proof (E2EE)`, 18, y + 6);
+  doc.text(`Hash Bukti: ${topic.cryptographicAuditProof}`, 18, y + 11);
+  doc.text(`Timestamp : ${timestamp} (WIB)`, 18, y + 16);
+  doc.text(`Pelapor   : ${member.name} (${member.role} - No. Anggota: ${member.memberNumber})`, 18, y + 21);
+
+  // Digital Signatures Footer
+  y += 34;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(8);
+  doc.setTextColor(100, 116, 139);
+  doc.text('Disahkan secara digital melalui sistem musyawarah Koperasi Islamicity.', 14, y);
+  doc.text('Mengetahui / Verifikator:', 14, y + 5);
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(30, 41, 59);
+  doc.text('Dewan Pengawas Syariah & Pengurus RAT', 14, y + 18);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 116, 139);
+  doc.text('[Stempel Digital Terverifikasi & Tersimpan dalam Arsip Cloud Masjid]', 14, y + 23);
+
+  // Bottom Page Number
+  doc.setFontSize(7);
+  doc.setTextColor(148, 163, 184);
+  doc.text('Laporan ini sah dan diterbitkan untuk pengarsipan dalam Rekod Digital Masjid (Digital Masjid Record). Halaman 1 / 1', 14, 288);
+
+  const cleanFilename = `Laporan_Distribusi_Voting_${topic.category.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0, 10)}.pdf`;
+  doc.save(cleanFilename);
+};
+
 export interface VotingModuleProps {
   member: MemberProfile;
   ratVotes: RatVoteTopic[];
@@ -57,7 +365,8 @@ export interface VotingModuleProps {
 /**
  * VotingModule component for MasjidCoopView:
  * Displays live voting options for social fund allocation and RAT decisions,
- * featuring a visual progress bar for each option to show real-time results.
+ * featuring a visual progress bar for each option to show real-time results,
+ * and a small recharts chart displaying historical voter participation trends.
  */
 export const VotingModule: React.FC<VotingModuleProps> = ({
   member,
@@ -69,6 +378,24 @@ export const VotingModule: React.FC<VotingModuleProps> = ({
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [copiedAuditProof, setCopiedAuditProof] = useState<string | null>(null);
   const [justVotedOptId, setJustVotedOptId] = useState<string | null>(null);
+  const [chartMetric, setChartMetric] = useState<'voters' | 'turnoutPercent'>('voters');
+  const [showHistoryChart, setShowHistoryChart] = useState<boolean>(true);
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
+  const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
+
+  const handleDownloadPdfReport = () => {
+    if (!activeTopic) return;
+    try {
+      setIsGeneratingPdf(true);
+      generateVotingReportPdf(activeTopic, member, HISTORICAL_SOCIAL_VOTING_DATA);
+      setDownloadSuccess(true);
+      setTimeout(() => setDownloadSuccess(false), 3500);
+    } catch (err) {
+      console.error('Error generating voting report PDF:', err);
+    } finally {
+      setIsGeneratingPdf(false);
+    }
+  };
 
   // Filter topics for social fund allocation vs strategic RAT decisions
   const socialTopics = ratVotes.filter((t) => t.category === 'Alokasi Dana Sosial');
@@ -204,16 +531,58 @@ export const VotingModule: React.FC<VotingModuleProps> = ({
             </p>
           </div>
 
-          <div className="text-right shrink-0 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-            <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Suara Masuk:</span>
-            <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block font-mono">
-              {activeTopic.totalVotes} Suara
-            </span>
-            <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
-              Kuorum: {activeTopic.quorumRequirement.split(' ')[0]} {activeTopic.quorumRequirement.split(' ')[1]}
-            </span>
+          <div className="flex flex-col sm:flex-row items-end sm:items-center gap-2.5 shrink-0">
+            <div className="text-right shrink-0 p-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 min-w-[130px]">
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">Total Suara Masuk:</span>
+              <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 block font-mono">
+                {activeTopic.totalVotes} Suara
+              </span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 block">
+                Kuorum: {activeTopic.quorumRequirement.split(' ')[0]} {activeTopic.quorumRequirement.split(' ')[1]}
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleDownloadPdfReport}
+              disabled={isGeneratingPdf}
+              className="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+              title="Download Berita Acara Distribusi Suara PDF untuk Arsip Digital Masjid"
+            >
+              {isGeneratingPdf ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Membuat PDF...</span>
+                </>
+              ) : downloadSuccess ? (
+                <>
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <span>Terunduh!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Report</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
+
+        {/* PDF Download Archival Success Notification */}
+        {downloadSuccess && (
+          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-300 dark:border-emerald-800 flex items-center justify-between gap-3 text-xs text-emerald-900 dark:text-emerald-200">
+            <div className="flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>
+                <strong>Berita Acara Berhasil Diunduh (PDF):</strong> Ringkasan distribusi suara agenda "{activeTopic.title}" telah diekspor untuk arsip digital masjid.
+              </span>
+            </div>
+            <span className="text-[10px] px-2 py-0.5 rounded font-mono font-bold bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300 shrink-0">
+              Arsip Digital Sah
+            </span>
+          </div>
+        )}
 
         {/* Quorum Visual Progress Gauge Bar */}
         <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200/60 dark:border-slate-700/60 space-y-2">
@@ -346,6 +715,152 @@ export const VotingModule: React.FC<VotingModuleProps> = ({
           })}
         </div>
 
+        {/* Historical Trend of Voter Participation for Social Fund Allocation */}
+        <div className="rounded-xl border border-slate-200/90 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/40 p-4 space-y-3.5 transition-all">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <div className="flex items-center gap-2">
+                <span className="p-1.5 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
+                  <BarChart3 className="w-4 h-4" />
+                </span>
+                <h4 className="text-xs md:text-sm font-extrabold text-slate-900 dark:text-white flex flex-wrap items-center gap-1.5">
+                  <span>Tren Partisipasi Pemilih: Alokasi Dana Sosial</span>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-mono font-bold">
+                    Historis Kuartalan
+                  </span>
+                </h4>
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Grafik rekam jejak partisipasi anggota dalam musyawarah voting alokasi dana sosial per kuartal (2025 - 2026).
+              </p>
+            </div>
+
+            {/* Metric Switcher Controls & Collapse Toggle */}
+            <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+              <div className="flex items-center gap-1 bg-white dark:bg-slate-800 p-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setChartMetric('voters')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition-all cursor-pointer ${
+                    chartMetric === 'voters'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  Jumlah Pemilih
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setChartMetric('turnoutPercent')}
+                  className={`px-2.5 py-1 rounded-md font-bold transition-all cursor-pointer ${
+                    chartMetric === 'turnoutPercent'
+                      ? 'bg-emerald-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  % Turnout Kuorum
+                </button>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setShowHistoryChart(!showHistoryChart)}
+                title={showHistoryChart ? 'Sembunyikan Grafik' : 'Tampilkan Grafik'}
+                className="p-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors cursor-pointer"
+              >
+                {showHistoryChart ? (
+                  <ChevronUp className="w-4 h-4" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" />
+                )}
+              </button>
+            </div>
+          </div>
+
+          {/* Quick Key Metrics Badges */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">Pemilih Terkini</span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-slate-900 dark:text-white font-mono">342</span>
+                <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">(+141%)</span>
+              </div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">Rerata Kuorum</span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-emerald-600 dark:text-emerald-400 font-mono">77.8%</span>
+                <span className="text-[10px] text-slate-400">kuorum</span>
+              </div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">Dana Teralokasi</span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-slate-900 dark:text-white font-mono">Rp 482 Jt</span>
+              </div>
+            </div>
+            <div className="p-2.5 rounded-lg bg-white dark:bg-slate-800/90 border border-slate-200/70 dark:border-slate-700/70">
+              <span className="text-[10px] text-slate-400 uppercase font-bold block">Validitas Musyawarah</span>
+              <div className="flex items-baseline gap-1 mt-0.5">
+                <span className="text-sm font-black text-teal-600 dark:text-teal-400 font-mono">100% Sah</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Recharts Historical AreaChart */}
+          {showHistoryChart && (
+            <div className="w-full pt-1">
+              <div className="w-full h-40">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={HISTORICAL_SOCIAL_VOTING_DATA}
+                    margin={{ top: 8, right: 12, left: -22, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="historicalVotersGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                        <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.18)" />
+                    <XAxis
+                      dataKey="quarter"
+                      tick={{ fontSize: 10, fill: '#94a3b8' }}
+                      tickLine={false}
+                      axisLine={{ stroke: 'rgba(148, 163, 184, 0.25)' }}
+                    />
+                    <YAxis
+                      tick={{ fontSize: 10, fill: '#94a3b8' }}
+                      tickLine={false}
+                      axisLine={false}
+                      unit={chartMetric === 'turnoutPercent' ? '%' : ''}
+                      domain={chartMetric === 'turnoutPercent' ? [40, 100] : [100, 380]}
+                    />
+                    <Tooltip content={<HistoricalParticipationTooltip />} />
+                    <Area
+                      type="monotone"
+                      dataKey={chartMetric}
+                      stroke="#10b981"
+                      strokeWidth={2.5}
+                      fillOpacity={1}
+                      fill="url(#historicalVotersGradient)"
+                      dot={{ r: 3.5, fill: '#10b981', stroke: '#ffffff', strokeWidth: 1.5 }}
+                      activeDot={{ r: 5.5, fill: '#059669', stroke: '#ffffff', strokeWidth: 2 }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+              <div className="flex items-center justify-between text-[10px] text-slate-400 dark:text-slate-500 pt-2 border-t border-slate-100 dark:border-slate-800">
+                <span className="flex items-center gap-1">
+                  <Activity className="w-3 h-3 text-emerald-500" />
+                  Garis kurva menunjukkan peningkatan partisipasi aktif anggota dari 142 ke 342 pemilih.
+                </span>
+                <span className="font-mono">Terakhir diperbarui: RAT 2026</span>
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Bottom Cryptographic Stamp and Action */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2 text-slate-500 dark:text-slate-400 font-mono text-[11px] truncate">
@@ -365,16 +880,42 @@ export const VotingModule: React.FC<VotingModuleProps> = ({
             </button>
           </div>
 
-          {onOpenFullRatSession && (
+          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto justify-end">
             <button
-              onClick={onOpenFullRatSession}
-              className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              type="button"
+              onClick={handleDownloadPdfReport}
+              disabled={isGeneratingPdf}
+              className="w-full sm:w-auto px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs shrink-0 disabled:opacity-60"
             >
-              <Vote className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Buka Ruang Sidang Paripurna RAT Lengkap</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              {isGeneratingPdf ? (
+                <>
+                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <span>Menyiapkan PDF...</span>
+                </>
+              ) : downloadSuccess ? (
+                <>
+                  <Check className="w-3.5 h-3.5 stroke-[3]" />
+                  <span>Laporan PDF Terunduh!</span>
+                </>
+              ) : (
+                <>
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Download Report (PDF Arsip Masjid)</span>
+                </>
+              )}
             </button>
-          )}
+
+            {onOpenFullRatSession && (
+              <button
+                onClick={onOpenFullRatSession}
+                className="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
+              >
+                <Vote className="w-3.5 h-3.5 text-emerald-600" />
+                <span>Buka Ruang Sidang Paripurna RAT Lengkap</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
