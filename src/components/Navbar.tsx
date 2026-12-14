@@ -5,7 +5,6 @@
 
 import React from 'react';
 import { 
-  Building2, 
   Wifi, 
   WifiOff, 
   RefreshCw, 
@@ -65,8 +64,13 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-500 flex items-center justify-center text-white shadow-md shadow-emerald-500/20">
-                <Building2 className="w-5 h-5" />
+              <div className="w-10 h-10 rounded-xl overflow-hidden bg-[#eaeaea] border border-slate-200 dark:border-slate-700 shrink-0 shadow-xs">
+                <img
+                  src="/assets/aistudio/image_edc97927.png"
+                  alt="Logo Koperasi Islamicity (KoCi)"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">

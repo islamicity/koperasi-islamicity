@@ -16,7 +16,6 @@ import {
   ShieldCheck, 
   QrCode, 
   ExternalLink,
-  Building2,
   Globe
 } from 'lucide-react';
 import { Transaction, MemberProfile, BillReminder, PembiayaanItem, ZiswafRecord } from '../../types/koperasi';
@@ -224,8 +223,13 @@ export const FinancialReportsView: React.FC<FinancialReportsViewProps> = ({
         <div className="border-b-2 border-emerald-800 dark:border-emerald-500 pb-6 mb-6">
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shadow-md">
-                <Building2 className="w-6 h-6" />
+              <div className="w-12 h-12 rounded-xl overflow-hidden bg-[#eaeaea] border border-slate-200 dark:border-slate-700 shrink-0">
+                <img
+                  src="/assets/aistudio/image_edc97927.png"
+                  alt="Logo Koperasi Islamicity (KoCi)"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <h1 className="text-lg font-black tracking-tight text-slate-900 dark:text-white uppercase">
