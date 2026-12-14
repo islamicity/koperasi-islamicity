@@ -18,7 +18,8 @@ import {
   FileText, 
   ShoppingBag, 
   Coins,
-  ChevronRight
+  ChevronRight,
+  Globe
 } from 'lucide-react';
 import { MemberProfile, Transaction, BillReminder, ShuCalculation } from '../../types/koperasi';
 import { IdeologyBanner } from './IdeologyBanner';
@@ -356,6 +357,44 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
             </span>
           </div>
         </div>
+      </div>
+
+      {/* UN SDGs Contribution Mapping Highlight Strip */}
+      <div className="p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <span className="font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <Globe className="w-3.5 h-3.5" />
+              Pemetaan Dampak SDGs PBB
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Agenda Keberlanjutan Koperasi Syariah</span>
+          </div>
+          <h3 className="font-bold text-sm text-slate-900 dark:text-white">
+            Kontribusi Nyata Program Koperasi terhadap Target Sustainable Development Goals
+          </h3>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-slate-600 dark:text-slate-300 pt-1">
+            <span>
+              <strong className="text-rose-600 dark:text-rose-400 font-mono tabular-nums">SDG 1</strong> Tanpa Kemiskinan (86%)
+            </span>
+            <span>
+              <strong className="text-amber-600 dark:text-amber-400 font-mono tabular-nums">SDG 2</strong> Tanpa Kelaparan (91%)
+            </span>
+            <span>
+              <strong className="text-emerald-600 dark:text-emerald-400 font-mono tabular-nums">SDG 8</strong> Pekerjaan Layak (84%)
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => onNavigateTab('sdgs')}
+          className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shrink-0 self-start lg:self-center"
+        >
+          <Globe className="w-4 h-4" />
+          <span>Buka Panel Laporan SDGs</span>
+          <ChevronRight className="w-4 h-4" />
+        </button>
       </div>
 
       {/* Recent Cryptographic Transactions Table with SHA-256 Trail */}

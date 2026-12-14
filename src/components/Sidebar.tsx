@@ -17,6 +17,9 @@ import {
   Building2,
   GraduationCap,
   Target,
+  Globe,
+  Scale,
+  CreditCard,
   X
 } from 'lucide-react';
 
@@ -24,12 +27,15 @@ export type ActiveTab =
   | 'dashboard' 
   | 'masjid'
   | 'education'
+  | 'hukum'
   | 'mentoring'
-  | 'banking' 
+  | 'banking'
+  | 'islamicity_pay'
   | 'marketplace' 
   | 'orders' 
   | 'inventory' 
-  | 'reports' 
+  | 'reports'
+  | 'sdgs'
   | 'security' 
   | 'api';
 
@@ -67,6 +73,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       badge: '7 Modul',
     },
     {
+      id: 'hukum',
+      label: 'Hukum Koperasi Syariah',
+      icon: <Scale className="w-4 h-4" />,
+      badge: 'Fiqih Muamalah',
+    },
+    {
       id: 'mentoring',
       label: 'Dasbor KPI & Mentoring',
       icon: <Target className="w-4 h-4" />,
@@ -77,6 +89,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'BMT & Akad Syariah',
       icon: <Coins className="w-4 h-4" />,
       badge: 'Bebas Riba',
+    },
+    {
+      id: 'islamicity_pay',
+      label: 'IslamicityPay & Amanah',
+      icon: <CreditCard className="w-4 h-4" />,
+      badge: 'QRIS · Barter',
     },
     {
       id: 'marketplace',
@@ -99,6 +117,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
       label: 'Laporan & Ekspor Data',
       icon: <FileSpreadsheet className="w-4 h-4" />,
       badge: unrecordedTxCount > 0 ? `${unrecordedTxCount} alert` : undefined,
+    },
+    {
+      id: 'sdgs',
+      label: 'Laporan Dampak SDGs',
+      icon: <Globe className="w-4 h-4" />,
+      badge: 'PBB 2030',
     },
     {
       id: 'security',

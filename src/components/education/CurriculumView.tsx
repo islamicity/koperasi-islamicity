@@ -16,6 +16,7 @@ import {
   Sparkles,
   QrCode,
   ShieldCheck,
+  Scale,
   X
 } from 'lucide-react';
 import { CurriculumModule } from '../../types/masjid';
@@ -24,9 +25,10 @@ import { MemberProfile } from '../../types/koperasi';
 
 interface CurriculumViewProps {
   member: MemberProfile;
+  onOpenHukumKoperasi?: () => void;
 }
 
-export const CurriculumView: React.FC<CurriculumViewProps> = ({ member }) => {
+export const CurriculumView: React.FC<CurriculumViewProps> = ({ member, onOpenHukumKoperasi }) => {
   const [modules, setModules] = useState<CurriculumModule[]>(INITIAL_CURRICULUM_MODULES);
   const [selectedModule, setSelectedModule] = useState<CurriculumModule>(modules[0]);
   const [showQuizModal, setShowQuizModal] = useState(false);
@@ -78,14 +80,26 @@ export const CurriculumView: React.FC<CurriculumViewProps> = ({ member }) => {
           </p>
         </div>
 
-        {/* Certificate trigger */}
-        <button
-          onClick={() => setShowCertModal(true)}
-          className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
-        >
-          <Award className="w-4 h-4 fill-slate-950" />
-          <span>Lihat Sertifikat Digital Anggota</span>
-        </button>
+        {/* Action buttons */}
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onOpenHukumKoperasi && (
+            <button
+              type="button"
+              onClick={onOpenHukumKoperasi}
+              className="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shrink-0"
+            >
+              <Scale className="w-4 h-4 text-emerald-300" />
+              <span>Hukum Koperasi dalam Islam</span>
+            </button>
+          )}
+          <button
+            onClick={() => setShowCertModal(true)}
+            className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-2 cursor-pointer shrink-0"
+          >
+            <Award className="w-4 h-4 fill-slate-950" />
+            <span>Lihat Sertifikat Digital Anggota</span>
+          </button>
+        </div>
       </div>
 
       {/* Progress & Milestone Overview */}

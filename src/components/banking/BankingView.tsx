@@ -18,7 +18,8 @@ import {
   Percent, 
   Info,
   Calendar,
-  Sparkles
+  Sparkles,
+  CreditCard
 } from 'lucide-react';
 import { MemberProfile, Transaction, PembiayaanItem, ZiswafRecord, ShuCalculation } from '../../types/koperasi';
 
@@ -30,6 +31,7 @@ interface BankingViewProps {
   onDeposit: (amount: number, akad: 'Wadiah' | 'Mudharabah') => void;
   onRequestSalam: (data: { title: string; farmer: string; amount: number; commodity: string; tenor: number }) => void;
   onSubmitZiswaf: (type: ZiswafRecord['type'], amount: number, target: string) => void;
+  onOpenIslamicityPay?: () => void;
 }
 
 export const BankingView: React.FC<BankingViewProps> = ({
@@ -40,6 +42,7 @@ export const BankingView: React.FC<BankingViewProps> = ({
   onDeposit,
   onRequestSalam,
   onSubmitZiswaf,
+  onOpenIslamicityPay,
 }) => {
   const [activeSubTab, setActiveSubTab] = useState<'simpanan' | 'pembiayaan' | 'shu' | 'ziswaf'>('simpanan');
 
@@ -114,7 +117,17 @@ export const BankingView: React.FC<BankingViewProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {onOpenIslamicityPay && (
+            <button
+              type="button"
+              onClick={onOpenIslamicityPay}
+              className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+            >
+              <CreditCard className="w-4 h-4" />
+              <span>Buka IslamicityPay</span>
+            </button>
+          )}
           <button
             onClick={() => setShowDepositModal(true)}
             className="px-4 py-2 rounded-xl bg-white text-emerald-800 font-bold text-xs hover:bg-emerald-50 shadow-md transition-all flex items-center gap-1.5 cursor-pointer"

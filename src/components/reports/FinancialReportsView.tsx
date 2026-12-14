@@ -16,22 +16,35 @@ import {
   ShieldCheck, 
   QrCode, 
   ExternalLink,
-  Building2
+  Building2,
+  Globe
 } from 'lucide-react';
-import { Transaction, MemberProfile, BillReminder } from '../../types/koperasi';
+import { Transaction, MemberProfile, BillReminder, PembiayaanItem, ZiswafRecord } from '../../types/koperasi';
+import { PasarOrder } from '../../types/pasar';
 import { StorageService } from '../../services/storageService';
+import { SdgsImpactPanel } from './SdgsImpactPanel';
+import { ActiveTab } from '../Sidebar';
 
 interface FinancialReportsViewProps {
   transactions: Transaction[];
   member: MemberProfile;
   bills: BillReminder[];
+  pembiayaanList?: PembiayaanItem[];
+  ziswafList?: ZiswafRecord[];
+  orders?: PasarOrder[];
+  onNavigateTab?: (tab: ActiveTab) => void;
 }
 
 export const FinancialReportsView: React.FC<FinancialReportsViewProps> = ({
   transactions,
   member,
   bills,
+  pembiayaanList = [],
+  ziswafList = [],
+  orders = [],
+  onNavigateTab,
 }) => {
+  const [reportViewMode, setReportViewMode] = useState<'ledger' | 'sdgs'>('ledger');
   const [filterPeriod, setFilterPeriod] = useState('Semua Periode (Tahun 2026)');
   const [filterType, setFilterType] = useState('ALL');
   const [searchKw, setSearchKw] = useState('');
@@ -83,6 +96,52 @@ export const FinancialReportsView: React.FC<FinancialReportsViewProps> = ({
 
   return (
     <div className="space-y-6">
+      {/* Sub-module Switcher between Financial Ledger & UN SDGs Impact Report */}
+      <div className="no-print flex flex-wrap items-center justify-between gap-3 p-1.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl">
+          <button
+            type="button"
+            onClick={() => setReportViewMode('ledger')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+              reportViewMode === 'ledger'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <FileSpreadsheet className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Buku Besar & Ekspor Keuangan</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setReportViewMode('sdgs')}
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-2 whitespace-nowrap shrink-0 ${
+              reportViewMode === 'sdgs'
+                ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Globe className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <span>Pemetaan & Laporan SDGs PBB</span>
+          </button>
+        </div>
+
+        <span className="text-xs text-slate-500 dark:text-slate-400 px-3 hidden sm:inline">
+          Akuntabilitas Keuangan Syariah · Pemetaan Agenda 2030 PBB
+        </span>
+      </div>
+
+      {reportViewMode === 'sdgs' ? (
+        <SdgsImpactPanel
+          member={member}
+          transactions={transactions}
+          pembiayaanList={pembiayaanList}
+          ziswafList={ziswafList}
+          orders={orders}
+          onNavigateTab={onNavigateTab}
+        />
+      ) : (
+        <>
       {/* Top Banner / Actions */}
       <div className="no-print p-6 rounded-2xl bg-gradient-to-r from-emerald-800 to-teal-900 text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
@@ -325,6 +384,8 @@ export const FinancialReportsView: React.FC<FinancialReportsViewProps> = ({
         </div>
 
       </div>
+        </>
+      )}
     </div>
   );
 };

@@ -8,14 +8,17 @@ import { Navbar } from './components/Navbar';
 import { Sidebar, ActiveTab } from './components/Sidebar';
 import { DashboardView } from './components/dashboard/DashboardView';
 import { BankingView } from './components/banking/BankingView';
+import { IslamicityPayView } from './components/banking/IslamicityPayView';
 import { PasarTaniView } from './components/marketplace/PasarTaniView';
 import { OrdersAndTrackingView } from './components/marketplace/OrdersAndTrackingView';
 import { FarmerInventoryView } from './components/inventory/FarmerInventoryView';
 import { FinancialReportsView } from './components/reports/FinancialReportsView';
+import { SdgsImpactPanel } from './components/reports/SdgsImpactPanel';
 import { SecurityCenterView } from './components/security/SecurityCenterView';
 import { DeveloperApiView } from './components/api/DeveloperApiView';
 import { MasjidCoopView } from './components/masjid/MasjidCoopView';
 import { CurriculumView } from './components/education/CurriculumView';
+import { HukumKoperasiView } from './components/education/HukumKoperasiView';
 import { MentoringAndKpiView } from './components/mentoring/MentoringAndKpiView';
 import { BiometricAuthModal } from './components/common/BiometricAuthModal';
 import { NotificationDrawer } from './components/common/NotificationDrawer';
@@ -472,6 +475,49 @@ export default function App() {
     setNotifications(StorageService.getNotifications());
   };
 
+  const handleExecutePayTransaction = async (payload: {
+    title: string;
+    description: string;
+    amount: number;
+    recipient: string;
+    type: Transaction['type'];
+    akad: Transaction['akad'];
+  }) => {
+    await StorageService.addTransaction({
+      id: `TXN-${Math.floor(1000 + Math.random() * 9000)}`,
+      timestamp: new Date().toLocaleString('id-ID'),
+      type: payload.type,
+      akad: payload.akad,
+      amount: payload.amount,
+      title: payload.title,
+      description: payload.description,
+      senderOrRecipient: payload.recipient,
+      status: 'BERHASIL',
+      isEncrypted: true,
+    }, !isOnline);
+
+    if (payload.type === 'BELANJA_PASAR' && member.simpananSukarelaWadiah >= payload.amount) {
+      const updatedMember = {
+        ...member,
+        simpananSukarelaWadiah: member.simpananSukarelaWadiah - payload.amount,
+        totalPoinBerdaya: member.totalPoinBerdaya + Math.floor(payload.amount / 10000),
+      };
+      StorageService.saveMember(updatedMember);
+      setMember(updatedMember);
+    }
+
+    setTransactions(StorageService.getTransactions());
+    setOfflineQueue(StorageService.getOfflineQueue());
+
+    StorageService.addNotification({
+      title: '💳 Transaksi IslamicityPay Tercatat',
+      message: `${payload.title} sebesar Rp ${payload.amount.toLocaleString('id-ID')} berhasil diproses dengan enkripsi E2EE.`,
+      category: 'TRANSAKSI',
+      actionUrl: 'islamicity_pay',
+    });
+    setNotifications(StorageService.getNotifications());
+  };
+
   const unreadNotifCount = notifications.filter(n => !n.read).length;
   const unrecordedTxCount = transactions.filter(t => t.status === 'MENUNGGU_SINKRON').length;
 
@@ -543,6 +589,13 @@ export default function App() {
           {activeTab === 'education' && (
             <CurriculumView
               member={member}
+              onOpenHukumKoperasi={() => setActiveTab('hukum')}
+            />
+          )}
+
+          {activeTab === 'hukum' && (
+            <HukumKoperasiView
+              onNavigateTab={setActiveTab}
             />
           )}
 
@@ -562,6 +615,16 @@ export default function App() {
               onDeposit={handleDeposit}
               onRequestSalam={handleRequestSalam}
               onSubmitZiswaf={handleSubmitZiswaf}
+              onOpenIslamicityPay={() => setActiveTab('islamicity_pay')}
+            />
+          )}
+
+          {activeTab === 'islamicity_pay' && (
+            <IslamicityPayView
+              member={member}
+              transactions={transactions}
+              onExecutePayTransaction={handleExecutePayTransaction}
+              onNavigateTab={setActiveTab}
             />
           )}
 
@@ -598,6 +661,21 @@ export default function App() {
               transactions={transactions}
               member={member}
               bills={bills}
+              pembiayaanList={pembiayaanList}
+              ziswafList={ziswafList}
+              orders={orders}
+              onNavigateTab={setActiveTab}
+            />
+          )}
+
+          {activeTab === 'sdgs' && (
+            <SdgsImpactPanel
+              member={member}
+              transactions={transactions}
+              pembiayaanList={pembiayaanList}
+              ziswafList={ziswafList}
+              orders={orders}
+              onNavigateTab={setActiveTab}
             />
           )}
 
